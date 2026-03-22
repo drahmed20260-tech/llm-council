@@ -222,7 +222,7 @@ let S = { question:'', answers:{}, anonMap:{}, revMap:{}, reviews:{}, verdict:''
 // ── UI.vision API ─────────────────────────────────────────────────
 
 // الـ macro يقرأ السؤال
-window.__Q = () => S.question;
+window.__Q = () => localStorage.getItem('llm_q') || S.question;
 
 // الـ macro يقرأ prompt التقييم (بعد ما يجيب الإجابات)
 window.__GET_REVIEW_PROMPT = () => {
@@ -270,8 +270,22 @@ function startSession() {
   const q = el('question').value.trim();
   if (!q) { alert('اكتب السؤال أولاً'); return; }
   S = { question:q, answers:{}, anonMap:{}, revMap:{}, reviews:{}, verdict:'' };
+  localStorage.setItem('llm_q', q);
+  localStorage.setItem('llm_stage', 'r1');
   setStep(2); showPage('r1');
 }
+
+window.addEventListener('DOMContentLoaded', () => {
+  const stage = localStorage.getItem('llm_stage');
+  const q = localStorage.getItem('llm_q');
+  if (stage && q) {
+    S.question = q;
+    el('question').value = q;
+    if (stage === 'r1') { setStep(2); showPage('r1'); }
+    else if (stage === 'r2') { setStep(3); showPage('r2'); }
+    else if (stage === 'r3') { setStep(4); showPage('r3'); }
+  }
+});
 
 function afterR1() {
   // خلّط وامنح حروف عشوائية
@@ -391,6 +405,8 @@ function el(id) { return document.getElementById(id); }
 
 function resetAll() {
   S = {question:'',answers:{},anonMap:{},revMap:{},reviews:{},verdict:''};
+  localStorage.removeItem('llm_q');
+  localStorage.removeItem('llm_stage');
   el('question').value = '';
   MODELS.forEach(m => {
     ['st-','p1-','p2-'].forEach(pre => {
