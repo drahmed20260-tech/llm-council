@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>مجلس الـ LLM</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap');
+
+:root {
+  --bg:#09090f; --surface:#111118; --border:#1e1e30;
+  --gold:#c9a84c; --gold-light:#e8c97a;
+  --text:#e2e2f0; --muted:#6b6b8a;
+  --chatgpt:#10a37f; --gemini:#4285f4; --perplexity:#20b8cd;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Tajawal',sans-serif;min-height:100vh;padding:40px 20px 80px}
+
+.header{text-align:center;margin-bottom:44px}
+.divider{width:120px;height:1px;margin:14px auto;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.title{font-size:40px;font-weight:900;color:var(--gold-light);text-shadow:0 0 40px #c9a84c44;letter-spacing:.1em}
+.subtitle{font-size:12px;letter-spacing:.3em;color:var(--muted);font-family:monospace}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:24px;max-width:800px;margin:0 auto 20px}
+.label{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);font-family:monospace;display:block;margin-bottom:12px}
+
+textarea{background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:12px 14px;font-size:15px;font-family:'Tajawal',sans-serif;width:100%;outline:none;transition:border-color .2s;resize:vertical}
+textarea:focus{border-color:var(--gold)}
+
+.btn-primary{background:var(--gold);color:var(--bg);border:none;padding:14px 52px;border-radius:6px;font-size:14px;letter-spacing:.25em;text-transform:uppercase;cursor:pointer;font-family:monospace;font-weight:700;transition:all .2s}
+.btn-primary:hover{background:var(--gold-light)}
+.btn{background:transparent;border:1px solid var(--gold);color:var(--gold);padding:10px 28px;border-radius:6px;font-size:13px;letter-spacing:.2em;cursor:pointer;font-family:monospace;transition:all .2s}
+.btn:hover{background:var(--gold)22}
+
+.progress{display:flex;max-width:800px;margin:0 auto 20px;background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.ps{flex:1;padding:11px 12px;display:flex;align-items:center;gap:7px;border-left:1px solid var(--border);font-size:11px;font-family:monospace;color:var(--muted);transition:all .3s}
+.ps:last-child{border-left:none}
+.ps.active{color:var(--gold-light)} .ps.done{color:var(--gold)}
+.dot{width:7px;height:7px;border-radius:50%;background:#1e1e35;flex-shrink:0;transition:all .3s}
+.ps.active .dot{background:var(--gold-light);box-shadow:0 0 8px var(--gold)} .ps.done .dot{background:var(--gold)}
+
+.ai-card{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:12px}
+.ai-header{display:flex;align-items:center;gap:10px}
+.ai-tag{display:inline-flex;align-items:center;padding:3px 12px;border-radius:20px;font-size:12px;font-family:monospace;font-weight:700}
+.badge{margin-right:auto;font-size:11px;font-family:monospace;padding:2px 10px;border-radius:10px}
+.wait{color:var(--muted);background:var(--muted)22} .ok{color:#4caf50;background:#4caf5022}
+
+.loading-box{text-align:center;padding:52px}
+.spin{font-size:40px;animation:spin 4s linear infinite;display:block;margin-bottom:20px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{color:var(--gold-light);font-size:15px;letter-spacing:.15em;font-family:monospace}
+.dots{display:flex;justify-content:center;gap:8px;margin-top:20px}
+.dots span{width:8px;height:8px;border-radius:50%;background:var(--gold);animation:pulse .8s ease-in-out infinite alternate}
+.dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}
+@keyframes pulse{from{opacity:.2}to{opacity:1}}
+
+.prog-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--border)}
+.prog-row:last-child{border-bottom:none}
+
+.anon-card{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:18px;margin-bottom:12px}
+.anon-letter{font-size:30px;font-weight:900;font-family:monospace;color:var(--gold);min-width:44px;text-align:center;display:inline-block}
+.anon-text{font-size:14px;line-height:1.8;color:var(--text);white-space:pre-wrap;margin-top:10px;direction:auto}
+
+.winner-box{background:linear-gradient(135deg,#c9a84c11,#c9a84c22);border:1px solid var(--gold);border-radius:10px;padding:28px;text-align:center;margin-bottom:20px}
+.winner-crown{font-size:52px;display:block;margin-bottom:8px}
+.winner-label{font-size:11px;letter-spacing:.3em;color:var(--gold);font-family:monospace;text-transform:uppercase;margin-bottom:6px}
+.winner-name{font-size:30px;font-weight:900;color:var(--gold-light)}
+
+.score-row{display:flex;align-items:center;gap:14px;padding:14px;border-radius:8px;margin-bottom:10px;background:var(--bg);border:1px solid var(--border)}
+.score-label{font-size:13px;font-family:monospace;min-width:120px}
+.bar-wrap{flex:1;background:var(--border);border-radius:4px;height:8px;overflow:hidden}
+.bar{height:100%;border-radius:4px;transition:width 1s ease}
+.score-num{font-size:13px;font-family:monospace;color:var(--gold);min-width:36px;text-align:left}
+
+.review-box{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:12px}
+.review-head{font-size:11px;letter-spacing:.2em;font-family:monospace;margin-bottom:8px;display:block}
+.review-text{font-size:13px;line-height:1.8;white-space:pre-wrap;color:var(--text);direction:auto}
+
+.final-box{background:#c9a84c0d;border:1px solid #c9a84c44;border-radius:8px;padding:22px;font-size:15px;line-height:1.9;white-space:pre-wrap;direction:auto}
+.info-bar{background:#ffffff08;border:1px dashed var(--border);border-radius:8px;padding:14px 16px;font-size:13px;font-family:monospace;color:var(--muted);line-height:1.8;margin-bottom:16px}
+.info-bar strong{color:var(--gold-light)}
+
+.hidden{display:none!important}
+.center{text-align:center} .mt{margin-top:16px}
+.small{font-size:12px;color:var(--muted);font-family:monospace;margin-top:8px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="divider"></div>
+  <h1 class="title">مجلس الـ LLM</h1>
+  <p class="subtitle">ChatGPT · Gemini · Perplexity — بدون API</p>
+  <div class="divider"></div>
+</div>
+
+<div class="progress">
+  <div class="ps active" id="ps1"><div class="dot"></div>السؤال</div>
+  <div class="ps" id="ps2"><div class="dot"></div>① الإجابات</div>
+  <div class="ps" id="ps3"><div class="dot"></div>② التقييم</div>
+  <div class="ps" id="ps4"><div class="dot"></div>③ الحكم</div>
+  <div class="ps" id="ps5"><div class="dot"></div>النتيجة</div>
+</div>
+
+<!-- SETUP -->
+<div id="page-setup">
+  <div class="card">
+    <label class="label">السؤال</label>
+    <textarea id="question" rows="4" placeholder="اكتب سؤالك هنا... UI.vision هيبعته للـ 3 موديلز أوتوماتيك"></textarea>
+  </div>
+  <div class="card">
+    <label class="label">الموديلز</label>
+    <div class="info-bar">
+      <strong>تأكد إنك logged in في:</strong><br>
+      ⬡ chatgpt.com &nbsp;·&nbsp; ◈ gemini.google.com &nbsp;·&nbsp; ◎ perplexity.ai
+    </div>
+    <div class="ai-card"><div class="ai-header">
+      <span style="color:var(--chatgpt);font-size:20px">⬡</span>
+      <span class="ai-tag" style="background:#10a37f22;border:1px solid #10a37f44;color:var(--chatgpt)">ChatGPT</span>
+      <span class="badge wait" id="st-chatgpt">○ ينتظر</span>
+    </div></div>
+    <div class="ai-card"><div class="ai-header">
+      <span style="color:var(--gemini);font-size:20px">◈</span>
+      <span class="ai-tag" style="background:#4285f422;border:1px solid #4285f444;color:var(--gemini)">Gemini</span>
+      <span class="badge wait" id="st-gemini">○ ينتظر</span>
+    </div></div>
+    <div class="ai-card"><div class="ai-header">
+      <span style="color:var(--perplexity);font-size:20px">◎</span>
+      <span class="ai-tag" style="background:#20b8cd22;border:1px solid #20b8cd44;color:var(--perplexity)">Perplexity</span>
+      <span class="badge wait" id="st-perplexity">○ ينتظر</span>
+    </div></div>
+  </div>
+  <div class="center">
+    <button class="btn-primary" onclick="startSession()">⚡ ابدأ — شغّل الـ Macro في UI.vision</button>
+    <p class="small">بعد الضغط، شغّل الـ macro · الصفحة هتتابع أوتوماتيك</p>
+  </div>
+</div>
+
+<!-- ROUND 1 -->
+<div id="page-r1" class="hidden">
+  <div class="card">
+    <div class="loading-box">
+      <span class="spin">⚙</span>
+      <p class="loading-text" id="r1-msg">UI.vision بيجمع الإجابات...</p>
+      <div class="dots"><span></span><span></span><span></span></div>
+      <p style="color:var(--muted);font-size:12px;font-family:monospace;margin-top:24px">شغّل الـ macro في UI.vision الآن</p>
+    </div>
+  </div>
+  <div class="card">
+    <label class="label">التقدم — Round 1</label>
+    <div class="prog-row"><span style="color:var(--chatgpt)">⬡</span><span style="font-family:monospace;font-size:13px">ChatGPT</span><span class="badge wait" id="p1-chatgpt" style="margin-right:auto">○ ينتظر</span></div>
+    <div class="prog-row"><span style="color:var(--gemini)">◈</span><span style="font-family:monospace;font-size:13px">Gemini</span><span class="badge wait" id="p1-gemini" style="margin-right:auto">○ ينتظر</span></div>
+    <div class="prog-row"><span style="color:var(--perplexity)">◎</span><span style="font-family:monospace;font-size:13px">Perplexity</span><span class="badge wait" id="p1-perplexity" style="margin-right:auto">○ ينتظر</span></div>
+  </div>
+</div>
+
+<!-- ROUND 2 -->
+<div id="page-r2" class="hidden">
+  <div class="card">
+    <div class="loading-box">
+      <span class="spin">⚖</span>
+      <p class="loading-text" id="r2-msg">الموديلز بتقيّم الإجابات المجهولة...</p>
+      <div class="dots"><span></span><span></span><span></span></div>
+    </div>
+  </div>
+  <div class="card" id="anon-display"></div>
+  <div class="card">
+    <label class="label">التقدم — Round 2</label>
+    <div class="prog-row"><span style="color:var(--chatgpt)">⬡</span><span style="font-family:monospace;font-size:13px">ChatGPT</span><span class="badge wait" id="p2-chatgpt" style="margin-right:auto">○ ينتظر</span></div>
+    <div class="prog-row"><span style="color:var(--gemini)">◈</span><span style="font-family:monospace;font-size:13px">Gemini</span><span class="badge wait" id="p2-gemini" style="margin-right:auto">○ ينتظر</span></div>
+    <div class="prog-row"><span style="color:var(--perplexity)">◎</span><span style="font-family:monospace;font-size:13px">Perplexity</span><span class="badge wait" id="p2-perplexity" style="margin-right:auto">○ ينتظر</span></div>
+  </div>
+</div>
+
+<!-- ROUND 3 -->
+<div id="page-r3" class="hidden">
+  <div class="card">
+    <div class="loading-box">
+      <span class="spin">👑</span>
+      <p class="loading-text">Perplexity بيحكم على الإجابة الصح...</p>
+      <div class="dots"><span></span><span></span><span></span></div>
+    </div>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div id="page-results" class="hidden">
+  <div class="card">
+    <div class="winner-box">
+      <span class="winner-crown">👑</span>
+      <p class="winner-label">الإجابة الفايزة</p>
+      <p class="winner-name" id="winner-name"></p>
+    </div>
+    <label class="label">النتيجة</label>
+    <div id="score-bars"></div>
+  </div>
+  <div class="card">
+    <label class="label">◎ حكم Perplexity — الإجابة الصح</label>
+    <div class="final-box" id="final-verdict"></div>
+  </div>
+  <div class="card">
+    <label class="label">تقييمات Round 2</label>
+    <div id="reviews-container"></div>
+  </div>
+  <div class="card">
+    <label class="label">الإجابات الأصلية — Round 1</label>
+    <div id="original-answers"></div>
+  </div>
+  <div class="center mt">
+    <button class="btn" onclick="resetAll()">↺ جلسة جديدة</button>
+  </div>
+</div>
+
+<script>
+const MODELS = ['chatgpt','gemini','perplexity'];
+const NAMES  = {chatgpt:'ChatGPT', gemini:'Gemini', perplexity:'Perplexity'};
+const COLORS = {chatgpt:'#10a37f', gemini:'#4285f4', perplexity:'#20b8cd'};
+const ICONS  = {chatgpt:'⬡', gemini:'◈', perplexity:'◎'};
+
+let S = { question:'', answers:{}, anonMap:{}, revMap:{}, reviews:{}, verdict:'' };
+
+// ── UI.vision API ─────────────────────────────────────────────────
+
+// الـ macro يقرأ السؤال
+window.__Q = () => S.question;
+
+// الـ macro يقرأ prompt التقييم (بعد ما يجيب الإجابات)
+window.__GET_REVIEW_PROMPT = () => {
+  const lines = Object.entries(S.anonMap)
+    .map(([m,l]) => `[إجابة ${l}]:\n${S.answers[m]}`).join('\n\n---\n\n');
+  return `السؤال: ${S.question}\n\nفيما يلي ثلاث إجابات مجهولة الهوية:\n\n${lines}\n\nقيّم الإجابات الثلاث وصِف نقاط القوة والضعف في كل منها. ثم رتّبها من الأفضل للأضعف مع سبب مختصر. كن موضوعياً تماماً.`;
+};
+
+// الـ macro يقرأ prompt الحكم النهائي
+window.__GET_VERDICT_PROMPT = () => {
+  const ans = Object.entries(S.anonMap)
+    .map(([m,l]) => `[إجابة ${l}]:\n${S.answers[m]}`).join('\n\n---\n\n');
+  const revs = Object.entries(S.reviews)
+    .map(([m,r]) => `[تقييم ${NAMES[m]}]:\n${r}`).join('\n\n---\n\n');
+  return `السؤال: ${S.question}\n\nالإجابات:\n${ans}\n\nتقييمات المجلس:\n${revs}\n\nبناءً على كل ما سبق، حدّد أيّ الإجابات أصح وأشمل واشرح لماذا. ثم اكتب الإجابة الصحيحة النهائية بصياغتك أنت.`;
+};
+
+// Round 1: الـ macro يبعت إجابة
+window.__SET_ANS = function(model, text) {
+  S.answers[model] = text;
+  markOk('p1-'+model); markOk('st-'+model);
+  const n = Object.keys(S.answers).length;
+  el('r1-msg').textContent = `تم استلام ${n} من 3 إجابات...`;
+  if (n === 3) afterR1();
+};
+
+// Round 2: الـ macro يبعت تقييم
+window.__SET_REVIEW = function(model, text) {
+  S.reviews[model] = text;
+  markOk('p2-'+model);
+  const n = Object.keys(S.reviews).length;
+  el('r2-msg').textContent = `تم استلام ${n} من 3 تقييمات...`;
+  if (n === 3) afterR2();
+};
+
+// Round 3: الـ macro يبعت الحكم
+window.__SET_VERDICT = function(text) {
+  S.verdict = text;
+  showResults();
+};
+
+// ── Flow ──────────────────────────────────────────────────────────
+
+function startSession() {
+  const q = el('question').value.trim();
+  if (!q) { alert('اكتب السؤال أولاً'); return; }
+  S = { question:q, answers:{}, anonMap:{}, revMap:{}, reviews:{}, verdict:'' };
+  setStep(2); showPage('r1');
+}
+
+function afterR1() {
+  // خلّط وامنح حروف عشوائية
+  const letters = ['أ','ب','ج'];
+  const shuffled = [...MODELS].sort(() => Math.random() - 0.5);
+  shuffled.forEach((m,i) => { S.anonMap[m] = letters[i]; S.revMap[letters[i]] = m; });
+
+  // اعرض الإجابات المجهولة
+  const c = el('anon-display');
+  c.innerHTML = '<span class="label">الإجابات المجهولة — ستُرسل للتقييم</span>';
+  shuffled.forEach(m => {
+    c.innerHTML += `<div class="anon-card">
+      <div style="display:flex;align-items:center;gap:12px">
+        <span class="anon-letter">${S.anonMap[m]}</span>
+        <span style="font-family:monospace;font-size:12px;color:var(--muted)">إجابة مجهولة الهوية</span>
+      </div>
+      <div class="anon-text">${S.answers[m]}</div>
+    </div>`;
+  });
+
+  setStep(3); showPage('r2');
+}
+
+function afterR2() {
+  setStep(4); showPage('r3');
+}
+
+function showResults() {
+  setStep(5);
+
+  // احسب النتيجة بناءً على الترتيب في التقييمات
+  const scores = {chatgpt:0, gemini:0, perplexity:0};
+  const pts = {0:3, 1:2, 2:1};  // أول ذِكر = 3 نقط، تاني = 2، تالت = 1
+
+  Object.values(S.reviews).forEach(text => {
+    const found = [];
+    ['أ','ب','ج'].forEach(letter => {
+      const idx = text.search(new RegExp(`إجابة\\s*${letter}|${letter}\\s*:`));
+      if (idx !== -1) found.push({letter, idx});
+    });
+    found.sort((a,b) => a.idx - b.idx);
+    found.forEach((f,rank) => {
+      const m = S.revMap[f.letter];
+      if (m && pts[rank] !== undefined) scores[m] += pts[rank];
+    });
+  });
+
+  const sorted = Object.entries(scores).sort(([,a],[,b]) => b-a);
+  const winner = sorted[0][0];
+  const maxScore = sorted[0][1] || 1;
+
+  el('winner-name').textContent = `${ICONS[winner]} ${NAMES[winner]}`;
+
+  // Score bars
+  const barsEl = el('score-bars');
+  barsEl.innerHTML = '';
+  sorted.forEach(([m,score]) => {
+    const pct = Math.round((score / (maxScore * MODELS.length)) * 100);
+    barsEl.innerHTML += `<div class="score-row">
+      <span class="score-label" style="color:${COLORS[m]}">${ICONS[m]} ${NAMES[m]}</span>
+      <div class="bar-wrap"><div class="bar" style="width:${pct}%;background:${COLORS[m]}"></div></div>
+      <span class="score-num">${score} نقاط</span>
+    </div>`;
+  });
+
+  // حكم Perplexity
+  el('final-verdict').textContent = S.verdict;
+
+  // تقييمات
+  const revEl = el('reviews-container');
+  revEl.innerHTML = '';
+  Object.entries(S.reviews).forEach(([m,text]) => {
+    revEl.innerHTML += `<div class="review-box">
+      <span class="review-head" style="color:${COLORS[m]}">${ICONS[m]} تقييم ${NAMES[m]}</span>
+      <div class="review-text">${text}</div>
+    </div>`;
+  });
+
+  // الإجابات الأصلية
+  const origEl = el('original-answers');
+  origEl.innerHTML = '';
+  Object.entries(S.answers).forEach(([m,text]) => {
+    const letter = S.anonMap[m];
+    origEl.innerHTML += `<div class="anon-card" style="border-right:3px solid ${COLORS[m]}">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+        <span class="anon-letter" style="color:${COLORS[m]}">${letter}</span>
+        <span style="color:${COLORS[m]};font-family:monospace;font-size:13px;font-weight:700">${ICONS[m]} ${NAMES[m]}</span>
+      </div>
+      <div class="anon-text">${text}</div>
+    </div>`;
+  });
+
+  showPage('results');
+}
+
+// ── Helpers ───────────────────────────────────────────────────────
+
+function showPage(name) {
+  ['setup','r1','r2','r3','results'].forEach(p =>
+    el('page-'+p).classList.toggle('hidden', p !== name));
+}
+
+function setStep(n) {
+  ['ps1','ps2','ps3','ps4','ps5'].forEach((id,i) => {
+    const e = el(id); e.classList.remove('active','done');
+    if (i+1 < n) e.classList.add('done');
+    else if (i+1 === n) e.classList.add('active');
+  });
+}
+
+function markOk(id) {
+  const e = el(id);
+  if (e) { e.textContent = '✓ جاهز'; e.className = 'badge ok'; }
+}
+
+function el(id) { return document.getElementById(id); }
+
+function resetAll() {
+  S = {question:'',answers:{},anonMap:{},revMap:{},reviews:{},verdict:''};
+  el('question').value = '';
+  MODELS.forEach(m => {
+    ['st-','p1-','p2-'].forEach(pre => {
+      const e = el(pre+m);
+      if (e) { e.textContent = '○ ينتظر'; e.className = 'badge wait'; }
+    });
+  });
+  setStep(1); showPage('setup');
+}
+</script>
+</body>
+</html>
